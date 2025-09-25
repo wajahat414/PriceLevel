@@ -32,6 +32,22 @@ pub enum OrderType<T> {
         extra_fields: T,
     },
 
+    Market {
+        /// The order ID
+        id: OrderId,
+        /// The quantity of the order
+        price: u64,
+        quantity: u64,
+        /// The side of the order (buy or sell)
+        side: Side,
+        /// When the order was created
+        timestamp: u64,
+        /// Time-in-force policy
+        time_in_force: TimeInForce,
+        /// Additional custom fields
+        extra_fields: T,
+    },
+
     /// Iceberg order with visible and hidden quantities
     IcebergOrder {
         /// The order ID
@@ -167,6 +183,7 @@ impl<T: Clone> OrderType<T> {
     /// Get the order ID
     pub fn id(&self) -> OrderId {
         match self {
+            Self::Market { id, .. } => *id,
             Self::Standard { id, .. } => *id,
             Self::IcebergOrder { id, .. } => *id,
             Self::PostOnly { id, .. } => *id,
@@ -180,6 +197,7 @@ impl<T: Clone> OrderType<T> {
     /// Get the price
     pub fn price(&self) -> u64 {
         match self {
+            Self::Market { price, .. } => *price,
             Self::Standard { price, .. } => *price,
             Self::IcebergOrder { price, .. } => *price,
             Self::PostOnly { price, .. } => *price,
@@ -193,6 +211,7 @@ impl<T: Clone> OrderType<T> {
     /// Get the visible quantity
     pub fn visible_quantity(&self) -> u64 {
         match self {
+            Self::Market { quantity, .. } => *quantity,
             Self::Standard { quantity, .. } => *quantity,
             Self::IcebergOrder {
                 visible_quantity, ..
@@ -223,6 +242,7 @@ impl<T: Clone> OrderType<T> {
     /// Get the order side
     pub fn side(&self) -> Side {
         match self {
+            Self::Market { side, .. } => *side,
             Self::Standard { side, .. } => *side,
             Self::IcebergOrder { side, .. } => *side,
             Self::PostOnly { side, .. } => *side,
@@ -236,6 +256,7 @@ impl<T: Clone> OrderType<T> {
     /// Get the time in force
     pub fn time_in_force(&self) -> TimeInForce {
         match self {
+            Self::Market { time_in_force, .. } => *time_in_force,
             Self::Standard { time_in_force, .. } => *time_in_force,
             Self::IcebergOrder { time_in_force, .. } => *time_in_force,
             Self::PostOnly { time_in_force, .. } => *time_in_force,
@@ -249,6 +270,7 @@ impl<T: Clone> OrderType<T> {
     /// Get the timestamp
     pub fn timestamp(&self) -> u64 {
         match self {
+            Self::Market { timestamp, .. } => *timestamp,
             Self::Standard { timestamp, .. } => *timestamp,
             Self::IcebergOrder { timestamp, .. } => *timestamp,
             Self::PostOnly { timestamp, .. } => *timestamp,
@@ -653,6 +675,7 @@ impl<T> OrderType<T> {
     /// Get the extra fields
     pub fn extra_fields(&self) -> &T {
         match self {
+            Self::Market { extra_fields, .. } => extra_fields,
             Self::Standard { extra_fields, .. } => extra_fields,
             Self::IcebergOrder { extra_fields, .. } => extra_fields,
             Self::PostOnly { extra_fields, .. } => extra_fields,
@@ -666,6 +689,7 @@ impl<T> OrderType<T> {
     /// Get mutable reference to extra fields
     pub fn extra_fields_mut(&mut self) -> &mut T {
         match self {
+            Self::Market { extra_fields, .. } => extra_fields,
             Self::Standard { extra_fields, .. } => extra_fields,
             Self::IcebergOrder { extra_fields, .. } => extra_fields,
             Self::PostOnly { extra_fields, .. } => extra_fields,
@@ -691,6 +715,23 @@ impl<T> OrderType<T> {
                 time_in_force,
                 extra_fields,
             } => OrderType::Standard {
+                id,
+                price,
+                quantity,
+                side,
+                timestamp,
+                time_in_force,
+                extra_fields: f(extra_fields),
+            },
+            Self::Market {
+                id,
+                price,
+                quantity,
+                side,
+                timestamp,
+                time_in_force,
+                extra_fields,
+            } => OrderType::Market {
                 id,
                 price,
                 quantity,
@@ -1074,6 +1115,26 @@ impl<T> fmt::Display for OrderType<T> {
                 write!(
                     f,
                     "Standard:id={};price={};quantity={};side={};timestamp={};time_in_force={}",
+                    id,
+                    price,
+                    quantity,
+                    format!("{side:?}").to_uppercase(),
+                    timestamp,
+                    time_in_force
+                )
+            }
+            OrderType::Market {
+                id,
+                price,
+                quantity,
+                side,
+                timestamp,
+                time_in_force,
+                extra_fields: _,
+            } => {
+                write!(
+                    f,
+                    "Market:id={};price={};quantity={};side={};timestamp={};time_in_force={}",
                     id,
                     price,
                     quantity,

@@ -1,3 +1,5 @@
+cargo-features = ["edition2024"]
+
 [package]
 name = "pricelevel"
 version = "0.4.0"
@@ -40,7 +42,9 @@ sha2 = "0.10"
 
 
 [dev-dependencies]
-criterion = { version = "0.7", default-features = false, features = ["html_reports"] }
+criterion = { version = "0.7", default-features = false, features = [
+    "html_reports",
+] }
 
 [[test]]
 name = "tests"
@@ -57,9 +61,7 @@ path = "src/lib.rs"
 crate-type = ["cdylib", "rlib"]
 
 [workspace]
-members = [
-    "examples"
-]
+members = ["examples"]
 
 [workspace.dependencies]
 pricelevel = { path = "." }
